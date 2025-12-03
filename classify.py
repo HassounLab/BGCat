@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
 
-# use esm environment
-
-# ./inference.py class
-# ./inference.py mibig
-
 import json
 import sys
 
 import joblib
 import numpy as np
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from torch.utils.data import TensorDataset, DataLoader
 
 if len(sys.argv) < 3:
     print('Usage: %s <input BGC features file path> <output classification file path>' % sys.argv[0])
@@ -34,20 +26,20 @@ print(f"Using device: {device}")
 
 X = torch.tensor(X, dtype=torch.float32).to(device)
 
-class MLP(nn.Module):
+class MLP(torch.nn.Module):
     def __init__(self, input_size, output_size):
         super(MLP, self).__init__()
         layers = []
         sizes = [input_size // 2, input_size // 4, input_size // 8]
         for i, size in enumerate(sizes):
             prev_size = input_size if i == 0 else sizes[i - 1]
-            layers.append(nn.Linear(prev_size, size))
-            layers.append(nn.BatchNorm1d(size))
-            layers.append(nn.ReLU())
-        layers.append(nn.Linear(sizes[-1], output_size))
-        layers.append(nn.Dropout(p=0.2))
-        layers.append(nn.Sigmoid())
-        self.model = nn.Sequential(*layers)
+            layers.append(torch.nn.Linear(prev_size, size))
+            layers.append(torch.nn.BatchNorm1d(size))
+            layers.append(torch.nn.ReLU())
+        layers.append(torch.nn.Linear(sizes[-1], output_size))
+        layers.append(torch.nn.Dropout(p=0.2))
+        layers.append(torch.nn.Sigmoid())
+        self.model = torch.nn.Sequential(*layers)
 
     def forward(self, x):
         return self.model(x)
